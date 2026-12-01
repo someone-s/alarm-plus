@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.eden.alarmplus.data.alarms.structure.alarm.AlarmData
@@ -155,7 +157,10 @@ fun GroupSection(
             modifier = Modifier
                 .let {
                     if (maximise) it.weight(1f)
-                    else it
+                    else {
+                        val maxHeight = LocalWindowInfo.current.containerDpSize.height * 0.75f
+                        it.heightIn(max = maxHeight)
+                    }
                 },
             verticalArrangement = Arrangement.Center,
         ) {
