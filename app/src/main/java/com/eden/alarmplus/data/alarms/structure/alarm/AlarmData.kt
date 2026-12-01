@@ -13,8 +13,9 @@ data class AlarmData(
     val info: AlarmInfo,
     val features: List<AlarmFeature>,
 ) : Parcelable {
-    fun shallowCopy(time: LocalTime) = AlarmData(
-        info = this.info.shallowCopy(time),
+
+    fun shallowCopy(time: LocalTime, newUuid: Boolean = false) = AlarmData(
+        info = this.info.shallowCopy(time, newUuid),
         features = this.features,
     )
 
