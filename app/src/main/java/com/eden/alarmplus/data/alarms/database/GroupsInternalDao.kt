@@ -34,13 +34,13 @@ interface GroupsInternalDao: GroupsDao {
     @Transaction
     @Query(
         """
-            UPDATE groups
+            UPDATE `groups`
             SET 
-                state = :state
+                `state` = :state
             WHERE
-                group_upper_uuid = :groupUpperUuid
+                `group_upper_uuid` = :groupUpperUuid
                 AND
-                group_lower_uuid = :groupLowerUuid
+                `group_lower_uuid` = :groupLowerUuid
         """
     )
     suspend fun internalSetState(groupUpperUuid: Long, groupLowerUuid: Long, state: Int)
@@ -62,11 +62,11 @@ interface GroupsInternalDao: GroupsDao {
     @Transaction
     @Query(
         """
-            DELETE FROM groups
+            DELETE FROM `groups`
             WHERE
-                group_upper_uuid = :groupUpperUuid
+                `group_upper_uuid` = :groupUpperUuid
                 AND
-                group_lower_uuid = :groupLowerUuid
+                `group_lower_uuid` = :groupLowerUuid
         """
     )
     override suspend fun delete(groupUpperUuid: Long, groupLowerUuid: Long)
@@ -78,7 +78,7 @@ interface GroupsInternalDao: GroupsDao {
     @Query(
         """
             SELECT *
-            FROM groups
+            FROM `groups`
         """
     )
     override fun getAll(): Flow<List<GroupWithAlarms>>

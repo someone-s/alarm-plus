@@ -14,15 +14,15 @@ interface StateDao {
     @Query(
         """
             SELECT *
-            FROM groups
+            FROM `groups`
         """
     )
     suspend fun getAllGroups(): List<GroupWithAlarms>
 
     @Query(
         """
-            SELECT state
-            FROM groups
+            SELECT `state`
+            FROM `groups`
             WHERE
                 group_upper_uuid = :groupUpperUuid
                 AND
@@ -35,7 +35,7 @@ interface StateDao {
     @Transaction
     @Query(
         """
-            UPDATE groups
+            UPDATE `groups`
             SET 
                 features = :features
             WHERE
@@ -52,7 +52,7 @@ interface StateDao {
     @Transaction
     @Query(
         """
-            UPDATE groups
+            UPDATE `groups`
             SET 
                 state = :state
             WHERE
