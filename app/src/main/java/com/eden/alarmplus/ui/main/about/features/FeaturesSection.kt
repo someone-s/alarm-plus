@@ -62,6 +62,12 @@ class FeaturesSectionState(
             videoRes = R.raw.dayofweek,
         ),
         Feature(
+            titleRes = R.string.ui_main_about_features_featuressection_dayweekofmonth_title,
+            shortTextRes = R.string.ui_main_about_features_featuressection_dayweekofmonth_short,
+            longTextRes = R.string.ui_main_about_features_featuressection_dayweekofmonth_long,
+            videoRes = R.raw.dayweekofmonth,
+        ),
+        Feature(
             titleRes = R.string.ui_main_about_features_featuressection_schedule_title,
             shortTextRes = R.string.ui_main_about_features_featuressection_schedule_short,
             longTextRes = R.string.ui_main_about_features_featuressection_schedule_long,
@@ -72,6 +78,12 @@ class FeaturesSectionState(
             shortTextRes = R.string.ui_main_about_features_featuressection_pinstart_short,
             longTextRes = R.string.ui_main_about_features_featuressection_pinstart_long,
             videoRes = R.raw.pinstart,
+        ),
+        Feature(
+            titleRes = R.string.ui_main_about_features_featuressection_interval_title,
+            shortTextRes = R.string.ui_main_about_features_featuressection_interval_short,
+            longTextRes = R.string.ui_main_about_features_featuressection_interval_long,
+            videoRes = R.raw.interval,
         ),
     )
 ) {

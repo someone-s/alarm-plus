@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -76,6 +77,7 @@ fun FeatureDialog(
                         .aspectRatio(16f / 9f),
                     surfaceType = SURFACE_TYPE_TEXTURE_VIEW
                 )
+                HorizontalDivider()
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
