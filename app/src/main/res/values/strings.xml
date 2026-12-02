@@ -130,7 +130,7 @@
     <string name="ui_main_repeats_edit_alarm_alarmsection_option_repeat_description">Repeat %1$d times, every %2$d minutes</string>
     <string name="ui_main_repeats_edit_alarm_repeatdialog_title">Repeat</string>
     <string name="ui_main_repeats_edit_alarm_repeatdialog_delete">Delete</string>
-    <string name="ui_main_repeats_edit_alar_repeatdialog_update">Update</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_close">Close</string>
     <string name="ui_main_repeats_edit_alarm_repeatdialog_reducecount">Reduce repeat count.</string>
     <string name="ui_main_repeats_edit_alarm_repeatdialog_increasecount">Increase repeat count.</string>
     <string name="ui_main_repeats_edit_alarm_repeatdialog_period_label">Every</string>

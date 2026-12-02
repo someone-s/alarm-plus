@@ -140,7 +140,7 @@ fun RepeatDialog(
                             onUpdate(countState.number, periodState.number)
                         },
                         content = {
-                            Text(text = stringResource(R.string.ui_main_repeats_edit_alar_repeatdialog_update))
+                            Text(text = stringResource(R.string.ui_main_repeats_edit_alarm_repeatdialog_close))
                         }
                     )
                 }
