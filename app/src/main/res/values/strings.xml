@@ -87,6 +87,9 @@
     <string name="ui_main_about_features_featuressection_dayofweek_title">Day of week</string>
     <string name="ui_main_about_features_featuressection_dayofweek_short">Limit routines to certain days of the week</string>
     <string name="ui_main_about_features_featuressection_dayofweek_long">In the routines tab, open any item and limit the routine to run on certain days of week. If an alarm\'s start time is on an allowed day of week, it is started.</string>
+    <string name="ui_main_about_features_featuressection_dayweekofmonth_title">Instance in month</string>
+    <string name="ui_main_about_features_featuressection_dayweekofmonth_short">Run routines on specific days of week in month</string>
+    <string name="ui_main_about_features_featuressection_dayweekofmonth_long">In the routines tab, open any item and limit the routine to run on specific days of week in month; the restriction works with the day of week restriction.</string>
     <string name="ui_main_about_features_featuressection_placeholder">Placeholder</string>
     <string name="ui_main_about_features_featuredialog_dismiss">Dismiss</string>
     <string name="ui_main_about_features_featuressection_schedule_title">Schedule</string>
@@ -95,6 +98,9 @@
     <string name="ui_main_about_features_featuressection_pinstart_title">Overnight</string>
     <string name="ui_main_about_features_featuressection_pinstart_short">Create routines that crosses over midnight</string>
     <string name="ui_main_about_features_featuressection_pinstart_long">In the routines tab, open any item, open the specific time you would like the alarm to start. You can then pin the time to be the start of the alarm.</string>
+    <string name="ui_main_about_features_featuressection_interval_title">Repeat time</string>
+    <string name="ui_main_about_features_featuressection_interval_short">Repeat a time in a routine by a fix interval</string>
+    <string name="ui_main_about_features_featuressection_interval_long">In the routines tab, open any item, open the specific time you would like to repeat. Specify the interval and number of times to repeat the time in routine. Repeated times have the same settings as the original time.</string>
     <string name="ui_main_about_features_supportsection_upcoming_title">Upcoming features</string>
     <string name="ui_main_about_features_supportsection_upcoming_support">View features planned and under consideration</string>
     <string name="ui_main_about_features_supportsection_issues_title">Report issue</string>
