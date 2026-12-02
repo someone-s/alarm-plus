@@ -16,10 +16,17 @@ data class AlarmInfo(
     @Serializable(LocalTimeSerializer::class)
     val time: LocalTime,
 ) : Parcelable {
-    fun shallowCopy(time: LocalTime) = AlarmInfo(
-        uuid = this.uuid,
-        time = time,
-    )
+
+    fun shallowCopy(time: LocalTime, newUuid: Boolean = false) =
+        if (newUuid)
+            AlarmInfo(
+                time = time,
+            )
+        else
+            AlarmInfo(
+                uuid = this.uuid,
+                time = time,
+            )
 }
 
 val emptyAlarmInfo = AlarmInfo(

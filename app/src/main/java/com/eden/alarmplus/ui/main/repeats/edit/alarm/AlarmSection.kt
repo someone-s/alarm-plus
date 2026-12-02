@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -33,11 +32,15 @@ import com.eden.alarmplus.R
 import com.eden.alarmplus.data.alarms.structure.alarm.AlarmData
 import com.eden.alarmplus.data.alarms.structure.alarm.AlarmInfo
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.AudioFeature
+import com.eden.alarmplus.data.alarms.structure.alarm.feature.IntervalMainFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.PinStartFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.VibrateFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.getUniqueAlarmData
 import com.eden.alarmplus.data.alarms.structure.audio.AudioData
+import com.eden.alarmplus.ui.common.components.LabelItem
+import java.time.Duration
 import java.time.LocalTime
+import kotlin.uuid.Uuid
 
 
 @Composable
@@ -65,7 +68,6 @@ class AlarmSectionState {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AlarmSection(
     state: AlarmSectionState,
@@ -96,11 +98,13 @@ fun AlarmSection(
         }
     )
 
-    val options = listOf(
+    val notificationOptions = listOf(
         ExpandOption(
             icon = R.drawable.volume_up,
             name = stringResource(R.string.ui_main_repeats_edit_alarm_alarmsection_option_sound),
-            value = state.value.getFeature<AudioFeature>()?.data?.name ?: "Unset",
+            value =
+                state.value.getFeature<AudioFeature>()?.data?.name ?:
+                stringResource(R.string.ui_main_repeats_edit_alarm_alarmsection_option_sound_unset),
             onInteract = {
                 ringtonePickerLauncher.launch(state.value.getFeature<AudioFeature>()?.data?.uri)
             },
@@ -115,6 +119,28 @@ fun AlarmSection(
                 else
                     state.value = state.value.shallowCopyAddFeature(VibrateFeature())
                 state.modified = true
+            },
+        )
+    )
+
+    var showRepeatDialog by remember { mutableStateOf(false) }
+    val initialCount = remember(state.value) { state.value.getFeature<IntervalMainFeature>()?.count }
+    val initialPeriod = remember(state.value) { state.value.getFeature<IntervalMainFeature>()?.interval?.toMinutes()?.toInt() }
+
+    val timingOptions = listOf(
+        ExpandOption(
+            icon = R.drawable.repeat,
+            name = stringResource(R.string.ui_main_repeats_edit_alarm_alarmsection_option_repeat),
+            value = state.value.getFeature<IntervalMainFeature>()?.let {
+                stringResource(
+                    R.string.ui_main_repeats_edit_alarm_alarmsection_option_repeat_description,
+                    it.count,
+                    it.interval.toMinutes()
+                )
+            } ?:
+            stringResource(R.string.ui_main_repeats_edit_alarm_alarmsection_option_repeat_unset),
+            onInteract = {
+                showRepeatDialog = true
             },
         ),
         SwitchOption(
@@ -162,14 +188,31 @@ fun AlarmSection(
                 )
             }
             item {
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+                LabelItem(text = stringResource(R.string.ui_main_repeats_edit_alarm_alarmsection_section_notification))
+                Spacer(modifier = Modifier.height(6.dp))
             }
-            itemsIndexed(options) { index, option ->
+            itemsIndexed(notificationOptions) { index, option ->
                 Spacer(modifier = Modifier.height(2.dp))
                 AlarmOption(
                     shapes = ListItemDefaults.segmentedShapes(
                         index,
-                        options.size,
+                        notificationOptions.size,
+                    ),
+                    option = option,
+                )
+            }
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                LabelItem(text = stringResource(R.string.ui_main_repeats_edit_alarm_alarmsection_section_timing))
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+            itemsIndexed(timingOptions) { index, option ->
+                Spacer(modifier = Modifier.height(2.dp))
+                AlarmOption(
+                    shapes = ListItemDefaults.segmentedShapes(
+                        index,
+                        timingOptions.size,
                     ),
                     option = option,
                 )
@@ -206,6 +249,28 @@ fun AlarmSection(
             },
             onDismiss = {
                 showTimePicker = false
+            },
+        )
+
+    if (showRepeatDialog)
+        RepeatDialog(
+            initialCount = initialCount,
+            initialPeriod = initialPeriod,
+            onUpdate = { count, period ->
+                state.value = state.value.shallowCopyReplaceFeature(
+                    IntervalMainFeature(
+                        uuid = Uuid.random(),
+                        count = count,
+                        interval = Duration.ofMinutes(period.toLong())
+                    )
+                )
+                state.modified = true
+                showRepeatDialog = false
+            },
+            onDelete = {
+                state.value = state.value.shallowCopyRemoveFeature<IntervalMainFeature>()
+                state.modified = true
+                showRepeatDialog = false
             },
         )
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.window.Dialog
 import com.eden.alarmplus.R
 import com.eden.alarmplus.data.alarms.structure.group.feature.DayWeekFromEndOfMonthFlags
 import com.eden.alarmplus.data.alarms.structure.group.feature.DayWeekFromStartOfMonthFlags
+import com.eden.alarmplus.ui.common.components.LabelItem
 
 private val startFlagsToResource = mapOf(
     DayWeekFromStartOfMonthFlags.FIRST  to R.string.ui_main_repeats_edit_group_dayweekofmonthbutton_description_first,
@@ -163,10 +164,7 @@ fun DayWeekOfMonthButton(
                         style = MaterialTheme.typography.titleLarge
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.ui_main_repeats_edit_group_dayweekofmonthbutton_dialog_fromstartlabel),
-                        style = MaterialTheme.typography.labelMedium
-                    )
+                    LabelItem(text = stringResource(R.string.ui_main_repeats_edit_group_dayweekofmonthbutton_dialog_fromstartlabel))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -194,10 +192,7 @@ fun DayWeekOfMonthButton(
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.ui_main_repeats_edit_group_dayweekofmonthbutton_dialog_fromendlabel),
-                        style = MaterialTheme.typography.labelMedium
-                    )
+                    LabelItem(text = stringResource(R.string.ui_main_repeats_edit_group_dayweekofmonthbutton_dialog_fromendlabel))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),

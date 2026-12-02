@@ -124,4 +124,21 @@
     <string name="ui_main_repeats_edit_group_dayweekofmonthbutton_dialog_fromendlabel">Counting backwards in month</string>
     <string name="ui_main_repeats_edit_group_dayweekofmonthbutton_dialog_fromstartlabel">From the start of month</string>
     <string name="ui_main_repeats_edit_group_dayweekofmonthbutton_dialog_title">Filter day of week</string>
+    <string name="ui_main_repeats_edit_alarm_alarmsection_option_repeat">Repeat</string>
+    <string name="ui_main_repeats_edit_alarm_alarmsection_option_sound_unset">Unset</string>
+    <string name="ui_main_repeats_edit_alarm_alarmsection_option_repeat_unset">Unset</string>
+    <string name="ui_main_repeats_edit_alarm_alarmsection_option_repeat_description">Repeat %1$d times, every %2$d minutes</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_title">Repeat</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_delete">Delete</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_close">Close</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_reducecount">Reduce repeat count.</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_increasecount">Increase repeat count.</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_period_label">Every</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_count_label">For</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_period_singularunit">" min"</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_period_pluralunit">" mins"</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_count_singularunit">" time"</string>
+    <string name="ui_main_repeats_edit_alarm_repeatdialog_count_pluralunit">" times"</string>
+    <string name="ui_main_repeats_edit_alarm_alarmsection_section_notification">Notification</string>
+    <string name="ui_main_repeats_edit_alarm_alarmsection_section_timing">Timing</string>
 </resources>

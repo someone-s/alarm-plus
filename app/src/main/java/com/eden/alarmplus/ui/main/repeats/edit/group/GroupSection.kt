@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.eden.alarmplus.data.alarms.structure.alarm.AlarmData
+import com.eden.alarmplus.data.alarms.structure.alarm.feature.IntervalCloneFeature
+import com.eden.alarmplus.data.alarms.structure.alarm.feature.IntervalMainFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.PinStartFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.getUniqueAlarmData
 import com.eden.alarmplus.data.alarms.structure.group.feature.DayOfWeekFlags
@@ -79,6 +81,38 @@ class GroupSectionState(
             true
         }
 
+        val currentIntervalMain = alarm.getFeature<IntervalMainFeature>()
+        val previousIntervalMain = oldAlarm?.getFeature<IntervalMainFeature>()
+        val intervalRegeneratedAndPotentiallyReordered =
+        if (currentIntervalMain != previousIntervalMain) {
+
+            if (previousIntervalMain != null)
+                sortedAlarms.removeAll { alarm ->
+                    alarm.getFeature<IntervalCloneFeature>()?.uuid == previousIntervalMain.uuid
+                }
+
+            if (currentIntervalMain != null) {
+                val cloneBase = alarm
+                    .shallowCopyRemoveFeature<IntervalMainFeature>()
+                    .shallowCopyAddFeature(IntervalCloneFeature(currentIntervalMain.uuid))
+
+                sortedAlarms.addAll(
+                    (1..currentIntervalMain.count).map { instance ->
+                            cloneBase.shallowCopy(
+                                time = alarm.info.time.plus(
+                                    currentIntervalMain.interval
+                                        .multipliedBy(instance.toLong())
+                                ),
+                                newUuid = true,
+                            )
+                        }
+                )
+            }
+
+            true
+        }
+        else false
+
         val previousPin = oldAlarm?.getFeature<PinStartFeature>() != null
         val currentPin = alarm.getFeature<PinStartFeature>() != null
         if (!previousPin && currentPin) {
@@ -104,7 +138,10 @@ class GroupSectionState(
             else
                 alarmTime.toNanoOfDay()
         }
-        modified = modified || editedAndPotentiallyReordered || pinChangedAndPotentiallyReordered
+        modified = modified
+                || editedAndPotentiallyReordered
+                || intervalRegeneratedAndPotentiallyReordered
+                || pinChangedAndPotentiallyReordered
     }
 
     fun removeIfExistAlarm(alarmUuid: Uuid) {
@@ -112,7 +149,17 @@ class GroupSectionState(
             .filter{ it.info.uuid == alarmUuid }
             .any { it.getFeature<PinStartFeature>() != null }
 
-        val removedAndPotentiallyReordered = sortedAlarms.removeIf { it.info.uuid == alarmUuid }
+        val intervalMains = sortedAlarms
+            .filter{ it.info.uuid == alarmUuid }
+            .mapNotNull { it.getFeature<IntervalMainFeature>() }
+        val intervalRegeneratedAndPotentiallyReordered = intervalMains.isNotEmpty()
+
+        val removedAndPotentiallyReordered = sortedAlarms.removeAll { it.info.uuid == alarmUuid }
+
+        sortedAlarms.removeAll { alarm ->
+            val intervalUuid = alarm.getFeature<IntervalCloneFeature>()?.uuid
+            intervalMains.any { main -> intervalUuid == main.uuid }
+        }
 
         val pinTime = sortedAlarms.firstOrNull { it.getFeature<PinStartFeature>() != null }?.info?.time ?: LocalTime.MIDNIGHT
         sortedAlarms.sortBy {
@@ -123,7 +170,10 @@ class GroupSectionState(
                 alarmTime.toNanoOfDay()
         }
 
-        modified = modified || unpinnedAndPotentiallyReordered || removedAndPotentiallyReordered
+        modified = modified
+                || unpinnedAndPotentiallyReordered
+                || intervalRegeneratedAndPotentiallyReordered
+                || removedAndPotentiallyReordered
     }
 
     val group: GroupData

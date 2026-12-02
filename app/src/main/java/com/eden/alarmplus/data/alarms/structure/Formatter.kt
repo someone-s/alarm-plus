@@ -2,6 +2,8 @@ package com.eden.alarmplus.data.alarms.structure
 
 import com.eden.alarmplus.data.alarms.structure.alarm.AlarmFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.AudioFeature
+import com.eden.alarmplus.data.alarms.structure.alarm.feature.IntervalCloneFeature
+import com.eden.alarmplus.data.alarms.structure.alarm.feature.IntervalMainFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.PinStartFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.VibrateFeature
 import com.eden.alarmplus.data.alarms.structure.group.GroupFeature
@@ -39,6 +41,8 @@ val formatter = Json {
             subclass(AudioFeature::class)
             subclass(VibrateFeature::class)
             subclass(PinStartFeature::class)
+            subclass(IntervalMainFeature::class)
+            subclass(IntervalCloneFeature::class)
         }
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.eden.alarmplus.R
 import com.eden.alarmplus.data.alarms.structure.alarm.AlarmData
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.AudioFeature
+import com.eden.alarmplus.data.alarms.structure.alarm.feature.IntervalCloneFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.PinStartFeature
 import com.eden.alarmplus.data.alarms.structure.alarm.feature.VibrateFeature
 import com.eden.alarmplus.ui.common.components.CompanionSwipeToDismissBox
@@ -56,6 +57,7 @@ fun AlarmItem(
     val hapticFeedback = LocalHapticFeedback.current
     val timeFormatter = LocalFormat.current.timeFormatter
 
+    val editable = alarm.getFeature<IntervalCloneFeature>() == null
 
     var loaded by remember(alarm) { mutableStateOf(false) }
     LaunchedEffect(dismissBoxState.targetValue) {
@@ -66,6 +68,9 @@ fun AlarmItem(
     }
 
     CompanionSwipeToDismissBox(
+        enableDismissFromStartToEnd = editable,
+        enableDismissFromEndToStart = editable,
+        gesturesEnabled = editable,
         modifier = modifier,
         state = dismissBoxState,
         onDismiss = { onDelete(alarm) },
@@ -90,6 +95,7 @@ fun AlarmItem(
         },
         content = {
             SegmentedListItem(
+                enabled = editable,
                 onClick = {
                     hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onSelect(alarm)
@@ -133,10 +139,17 @@ fun AlarmItem(
                             )
 
                         VerticalDivider()
-                        Icon(
-                            painter = painterResource(R.drawable.chevron_forward),
-                            contentDescription = stringResource(R.string.ui_main_repeats_edit_group_alarmitem_feature_silent),
-                        )
+                        val intervalFeature = alarm.getFeature<IntervalCloneFeature>()
+                        if (intervalFeature != null)
+                            Icon(
+                                painter = painterResource(R.drawable.keyboard_double_arrow_up),
+                                contentDescription = stringResource(R.string.ui_main_repeats_edit_group_alarmitem_feature_silent),
+                            )
+                        else
+                            Icon(
+                                painter = painterResource(R.drawable.chevron_forward),
+                                contentDescription = stringResource(R.string.ui_main_repeats_edit_group_alarmitem_feature_silent),
+                            )
                     }
                 }
             )
