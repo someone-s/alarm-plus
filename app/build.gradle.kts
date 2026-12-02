@@ -16,8 +16,8 @@ android {
         applicationId = "com.eden.alarmplus"
         minSdk = 24
         targetSdk = 37
-        versionCode = 10006
-        versionName = "1.0.6"
+        versionCode = 10100
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

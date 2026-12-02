@@ -1,0 +1,3 @@
+Feature release
+- Limit routines to specific instance of a day of week (i.e. first or last Monday of month)
+- Repeat a time in a routine by a fixed interval
