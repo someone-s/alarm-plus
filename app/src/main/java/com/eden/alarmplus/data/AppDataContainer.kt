@@ -21,6 +21,7 @@ import com.eden.alarmplus.data.notifications.repository.NotificationRepository
 import com.eden.alarmplus.data.notifications.repository.OfflineNotificationRepository
 import com.eden.alarmplus.data.version.repository.OfflineVersionRepository
 import com.eden.alarmplus.data.version.repository.VersionRepository
+import kotlinx.coroutines.runBlocking
 import kotlin.uuid.Uuid
 
 class AppDataContainer(
@@ -28,9 +29,23 @@ class AppDataContainer(
     private val groupAlarmListener: GroupAlarmListener? = null,
 ) : AppContainer {
 
+    private val deviceProtectedStorageContext by lazy {
+        context.createDeviceProtectedStorageContext()
+    }
+
     override val groupAlarmsRepository: GroupAlarmsRepository by lazy {
+
+        runBlocking {
+            val transferred = AlarmsDatabase.transferDatabase(
+                context,
+                deviceProtectedStorageContext
+            )
+            if (transferred)
+                AlarmsDatabase.deleteDatabase(context)
+        }
+
         OfflineGroupAlarmsRepository(
-            groupsDao = AlarmsDatabase.getDatabase(context).groupsDao(),
+            groupsDao = AlarmsDatabase.getDatabase(deviceProtectedStorageContext).groupsDao(),
             notificationListener = notificationListener,
         )
     }
@@ -53,11 +68,15 @@ class AppDataContainer(
     }
 
     override val stateRepository: StateRepository by lazy {
-        OfflineStateRepository(AlarmsDatabase.getDatabase(context.createDeviceProtectedStorageContext()).stateDao())
+        OfflineStateRepository(
+            stateDao = AlarmsDatabase.getDatabase(deviceProtectedStorageContext).stateDao()
+        )
     }
 
     override val notificationRepository: NotificationRepository by lazy {
-        OfflineNotificationRepository(NotificationDatabase.getDatabase(context.createDeviceProtectedStorageContext()).notificationDao())
+        OfflineNotificationRepository(
+            notificationDao = NotificationDatabase.getDatabase(deviceProtectedStorageContext).notificationDao()
+        )
     }
 
     private val timeChangeReceiver: TimeChangeReceiver by lazy {
