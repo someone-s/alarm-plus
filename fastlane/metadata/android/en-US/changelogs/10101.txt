@@ -1,0 +1,2 @@
+Bugfix release
+- Fix missing alarms after forced stop and boot (Open repeats tab to recover missing alarms)
