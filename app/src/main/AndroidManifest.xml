@@ -70,20 +70,24 @@
             android:theme="@style/Theme.AlarmPlus"
             android:turnScreenOn="true"
             android:showWhenLocked="true"
+            android:directBootAware="true"
             tools:targetApi="27" />
         <service
             android:name=".alert.AlertService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="systemExempted" />
+            android:foregroundServiceType="systemExempted"
+            android:directBootAware="true" />
         <receiver
             android:name=".logic.access.InitializeReceiver"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="false"
+            android:directBootAware="true" />
         <receiver
             android:name=".logic.access.DismissReceiver"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="false"
+            android:directBootAware="true" />
         <receiver
             android:name=".logic.internal.SystemReceiver"
             android:enabled="true"
@@ -98,7 +102,8 @@
         <receiver
             android:name=".logic.internal.WakeReceiver"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="false"
+            android:directBootAware="true" />
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
