@@ -13,9 +13,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import androidx.core.os.UserManagerCompat
 import androidx.lifecycle.lifecycleScope
 import com.eden.alarmplus.BuildConfig
 import com.eden.alarmplus.alert.hapticaudio.HapticAudioScope
+import com.eden.alarmplus.alert.hapticaudio.getFallbackAudioUri
 import com.eden.alarmplus.alert.notification.AlertNotificationScope
 import com.eden.alarmplus.alert.notification.ForewarnNotificationScope
 import com.eden.alarmplus.alert.vibration.VibrationScope
@@ -348,7 +350,14 @@ class AlertLogic(
 
         if (alertState.audioUri != null)
             try {
-                hapticAudioScope.start(alertState.audioUri, alertState.vibrateEnabled)
+                val actualUri =
+                    if (UserManagerCompat.isUserUnlocked(service))
+                        alertState.audioUri
+                    else
+                        getFallbackAudioUri(service)
+
+                hapticAudioScope.start(actualUri, alertState.vibrateEnabled)
+
             } catch (exception: Exception) {
                 Log.e("$javaClass", exception.message, exception)
             }
@@ -450,3 +459,4 @@ class AlertLogic(
         }
     }
 }
+

@@ -18,7 +18,7 @@ import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlayer
 
 class HapticAudioScope(
-    private val attributionContext: Context
+    private val context: Context
 ) {
 
     private var player: ExoPlayer? = null
@@ -49,9 +49,9 @@ class HapticAudioScope(
         val vibrationEnabled: Boolean
 
         player?.release()
-        player = ExoPlayer.Builder(attributionContext).build().apply {
+        player = ExoPlayer.Builder(context).build().apply {
 
-            audioSessionId = Util.generateAudioSessionId(attributionContext)
+            audioSessionId = Util.generateAudioSessionId(context)
             setMediaItem(MediaItem.fromUri(audioUri))
             prepare()
 
@@ -95,4 +95,6 @@ class HapticAudioScope(
     fun stopIfExist() = synchronized(this) {
         player?.release()
     }
+
+    class InvalidUriException: RuntimeException()
 }
