@@ -1,0 +1,3 @@
+Bugfix release
+- Fix alarms not playing before first unlock after restart
+- Add fallback audio for alarms before first unlock
