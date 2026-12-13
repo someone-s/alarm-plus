@@ -1,11 +1,10 @@
 package com.eden.alarmplus.ui.main.repeats.edit.alarm
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.OutputTransformation
@@ -16,6 +15,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -32,10 +32,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.text.isDigitsOnly
 import com.eden.alarmplus.R
 import kotlin.collections.max
@@ -172,8 +171,9 @@ fun NumberInput(
             outputTransformation = outputTransformation,
             modifier = Modifier.weight(1f),
             interactionSource = interactionSource,
-            textStyle = TextStyle.Default.copy(
-                textAlign = TextAlign.Center
+            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface
             ),
             decorator = { innerTextField ->
                 Surface(
@@ -184,7 +184,9 @@ fun NumberInput(
                     color = ButtonDefaults.elevatedButtonColors().containerColor,
                 ) {
                     Box(
-                        modifier = Modifier.size(IconButtonDefaults.smallContainerSize()),
+                        modifier = Modifier
+                            .size(IconButtonDefaults.smallContainerSize())
+                            .background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center,
                         content = { innerTextField() },
                     )
@@ -203,4 +205,15 @@ fun NumberInput(
             }
         )
     }
+}
+
+
+@PreviewLightDark
+@Composable
+fun NumberInputPreview() {
+    NumberInput(
+        state = NumberInputState(
+            initialNumber = 1,
+        )
+    )
 }
