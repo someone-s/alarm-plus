@@ -21,7 +21,6 @@ import com.eden.alarmplus.data.notifications.repository.NotificationRepository
 import com.eden.alarmplus.data.notifications.repository.OfflineNotificationRepository
 import com.eden.alarmplus.data.version.repository.OfflineVersionRepository
 import com.eden.alarmplus.data.version.repository.VersionRepository
-import kotlinx.coroutines.runBlocking
 import kotlin.uuid.Uuid
 
 class AppDataContainer(
@@ -34,16 +33,6 @@ class AppDataContainer(
     }
 
     override val groupAlarmsRepository: GroupAlarmsRepository by lazy {
-
-        runBlocking {
-            val transferred = AlarmsDatabase.transferDatabase(
-                context,
-                deviceProtectedStorageContext
-            )
-            if (transferred)
-                AlarmsDatabase.deleteDatabase(context)
-        }
-
         OfflineGroupAlarmsRepository(
             groupsDao = AlarmsDatabase.getDatabase(deviceProtectedStorageContext).groupsDao(),
             notificationListener = notificationListener,

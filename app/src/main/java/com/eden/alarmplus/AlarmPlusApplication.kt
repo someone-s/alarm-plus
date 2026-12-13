@@ -11,6 +11,7 @@ import com.eden.alarmplus.data.AppContainer
 import com.eden.alarmplus.data.AppDataContainer
 import com.eden.alarmplus.logic.LogicScope
 import com.eden.alarmplus.logic.access.LogicListener
+import com.eden.alarmplus.migration.MigrationReceiver
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.toJavaDuration
@@ -52,6 +53,7 @@ class AlarmPlusApplication: Application() {
 
     override fun onCreate() {
         super.onCreate()
+
         container = AppDataContainer(
             context = this,
             groupAlarmListener = object : AppDataContainer.GroupAlarmListener {
@@ -63,5 +65,12 @@ class AlarmPlusApplication: Application() {
                     logicScope.stateHookProvider.initializeState(LocalDateTime.now())
                 }
             })
+
+        sendBroadcast(
+            Intent(this, MigrationReceiver::class.java).apply {
+                action = MigrationReceiver.ACTION_CREATE_APPLICATION
+            }
+        )
+
     }
 }
