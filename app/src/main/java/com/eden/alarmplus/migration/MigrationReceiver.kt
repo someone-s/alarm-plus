@@ -4,10 +4,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.os.UserManagerCompat
+import com.eden.alarmplus.AlarmPlusApplication
 import com.eden.alarmplus.BuildConfig
 import com.eden.alarmplus.data.alarms.database.AlarmsDatabase
 import com.eden.alarmplus.logic.internal.SystemReceiver.InvalidActionException
 import kotlinx.coroutines.runBlocking
+import java.time.LocalDateTime
 
 class MigrationReceiver: BroadcastReceiver() {
 
@@ -25,14 +27,23 @@ class MigrationReceiver: BroadcastReceiver() {
             else -> throw InvalidActionException()
         }
 
-        runBlocking {
+        val shouldReinitialize = runBlocking {
+
             val transferred = AlarmsDatabase.transferDatabase(
                 context,
                 context.createDeviceProtectedStorageContext()
             )
+
             if (transferred)
                 AlarmsDatabase.deleteDatabase(context)
+
+            transferred
         }
 
+        if (shouldReinitialize) {
+            (context.applicationContext as AlarmPlusApplication)
+                .logicScope.stateHookProvider
+                .initializeState(LocalDateTime.now())
+        }
     }
 }
