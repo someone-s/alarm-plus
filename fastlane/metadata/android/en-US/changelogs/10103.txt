@@ -1,0 +1,10 @@
+Feature release
+- Alarms are now scheduled in a way that will appear on lock screen,
+  for OEM that display next alarm time based on AlarmManager.setAlarmClock
+  (i.e. Google Pixel)
+
+Bugfix release
+- Fix repeats dialog missing theming
+- 1.1.1 fix now runs immediately after app launch and on unlock
+- 1.1.1 fix now recalculate alarms explicitly
+- Fix alarms not appearing when a dismiss notification is shown at the same time
