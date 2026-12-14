@@ -114,7 +114,7 @@ class AlertLogic(
      *  - [ACTION_CLEAR_FOREWARN]
      */
     fun processRequest(startId: Int, intent: Intent) {
-        intent.dataString
+
         when (intent.action) {
             ACTION_FOREWARN -> processForewarn(
                 serviceStartId = startId,
@@ -173,9 +173,10 @@ class AlertLogic(
 
         synchronized(this@AlertLogic) {
             startForewarnNotification(notificationId, groupInfo)
+
+            stopServiceIfNoAlert(serviceStartId)
         }
 
-        service.stopSelf(serviceStartId)
     }
 
     private fun processClearForewarn(
@@ -187,9 +188,9 @@ class AlertLogic(
                 .map { it.groupUuid }
             for (groupUuid in groupUuids)
                 cancelForewarnNotification(groupUuid)
-        }
 
-        service.stopSelf(serviceStartId)
+            stopServiceIfNoAlert(serviceStartId)
+        }
     }
 
     private fun processAlert(
@@ -272,6 +273,15 @@ class AlertLogic(
         )
 
         runBlocking { notificationRepository.deleteForewarn(groupUuid) }
+    }
+
+    private fun stopServiceIfNoAlert(serviceStartId: Int) {
+
+        val alertsIsEmpty = !runBlocking {
+            notificationRepository.hasAnyAlerts()
+        }
+        if (alertsIsEmpty)
+            service.stopSelf(serviceStartId)
     }
 
     private fun startAlertNotification(
