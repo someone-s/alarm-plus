@@ -88,11 +88,13 @@ class WakeScheduler(
                 }
 
                 if (nextAlarmDateTime == null) {
-                    val nextStartDate = fromDate.plusDays(1).let { adjusted ->
-                        restrictions.getFirstStartFrom(adjusted).let { result ->
-                            result.nextStartPeriod?.on ?: adjusted
+                    val baseStartDate = fromDate.plusDays(1)
+
+                    val nextStartDate = restrictions
+                        .getFirstStartFrom(baseStartDate)
+                        .let { result ->
+                            result.nextStartPeriod?.on
                         }
-                    }
 
                     if (nextStartDate != null)
                         group.alarms.firstOrNull()
@@ -141,12 +143,13 @@ class WakeScheduler(
                         ?.also { if (it.isAfter(fromDateTime)) nextDismissDateTime = it }
 
                 if (nextDismissDateTime == null) {
+                    val baseDismissDate = fromDate.plusDays(2)
 
-                    val nextDismissDate = fromDate.plusDays(2).let { adjusted ->
-                        restrictions.getFirstStartFrom(adjusted).let { result ->
-                            result.nextStartPeriod?.on ?: adjusted
+                    val nextDismissDate = restrictions
+                        .getFirstStartFrom(baseDismissDate)
+                        .let { result ->
+                            result.nextStartPeriod?.on
                         }
-                    }
 
                     if (nextDismissDate != null)
                         group.alarms.firstOrNull()
