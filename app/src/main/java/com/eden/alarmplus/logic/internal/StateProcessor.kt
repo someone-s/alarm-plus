@@ -188,31 +188,41 @@ class StateProcessor(
         }
 
         try {
-            if (!Lock.isValid(handle)) throw InvalidatedStateException()
-            Log.i("$javaClass", "Dismissing group '$groupUuid'.")
-            // return if null (invalidated by changes, a new run should be triggered)
-            val currentState = stateRepository.getState(groupUuid) ?: throw InvalidatedStateException()
-
-            val newState = when (currentState) {
-                StateType.DISABLED -> currentState
-                StateType.ENABLED_PENDING -> currentState
-                StateType.ENABLED_PRIMED -> StateType.ENABLED_DISMISSED
-                StateType.ENABLED_ACTIVE -> StateType.ENABLED_DISMISSED
-                StateType.ENABLED_DISMISSED -> currentState
-                StateType.ENABLED_IDLE -> currentState
-                StateType.ENABLED_UNDEFINED_MANUAL,
-                StateType.ENABLED_UNDEFINED_DEFAULT -> {
-                    Log.w("$javaClass", "Dismissing group $groupUuid with existing state Undefined.")
-                    StateType.ENABLED_DISMISSED
-                }
-            }
-
-            if (!Lock.isValid(handle)) throw InvalidatedStateException()
-            stateRepository.updateState(groupUuid, newState)
+            processDismiss(handle, groupUuid)
+        }
+        catch (_: InvalidatedStateException) {
+            Log.i("$javaClass", "This iterate block is no longer valid, exiting early.")
         }
         finally {
             Lock.returnHandle(handle)
         }
+    }
+
+    private suspend fun processDismiss(
+        handle: Lock.Handle,
+        groupUuid: Uuid
+    ) {
+        if (!Lock.isValid(handle)) throw InvalidatedStateException()
+        Log.i("$javaClass", "Dismissing group '$groupUuid'.")
+        // return if null (invalidated by changes, a new run should be triggered)
+        val currentState = stateRepository.getState(groupUuid) ?: throw InvalidatedStateException()
+
+        val newState = when (currentState) {
+            StateType.DISABLED -> currentState
+            StateType.ENABLED_PENDING -> currentState
+            StateType.ENABLED_PRIMED -> StateType.ENABLED_DISMISSED
+            StateType.ENABLED_ACTIVE -> StateType.ENABLED_DISMISSED
+            StateType.ENABLED_DISMISSED -> currentState
+            StateType.ENABLED_IDLE -> currentState
+            StateType.ENABLED_UNDEFINED_MANUAL,
+            StateType.ENABLED_UNDEFINED_DEFAULT -> {
+                Log.w("$javaClass", "Dismissing group $groupUuid with existing state Undefined.")
+                StateType.ENABLED_DISMISSED
+            }
+        }
+
+        if (!Lock.isValid(handle)) throw InvalidatedStateException()
+        stateRepository.updateState(groupUuid, newState)
     }
 
     /**
