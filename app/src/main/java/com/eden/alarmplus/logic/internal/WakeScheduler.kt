@@ -67,13 +67,7 @@ class WakeScheduler(
 
                 var nextAlarmDateTime: LocalDateTime? = null
 
-                if (allowYesterday && allowToday) {
-                    group.alarms.map { it.info.time }
-                        .firstOrNull { it.isAfter(fromTime) }
-                        ?.also { nextAlarmDateTime = LocalDateTime.of(fromDate, it) }
-                }
-
-                if (nextAlarmDateTime == null && allowYesterday) {
+                if (allowYesterday) {
                     group.alarms.map { it.info.time }
                         .filter { it.isBefore(startTime) }
                         .firstOrNull { it.isAfter(fromTime) }
