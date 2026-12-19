@@ -48,14 +48,22 @@ class WakeScheduler(
 
         return stateRepository.getAllGroups()
             .filterNot { it.info.state == StateType.DISABLED }
+            .filterNot { it.alarms.isEmpty() }
             .mapNotNull { group ->
 
                 val restrictions = group.info
                     .getFeaturesOf<RestrictionFeature>()
                     .let { RestrictionProviders.getScopes(it) }
 
-                val allowYesterday = restrictions.isDateAllowed(fromDate.minusDays(1))
-                val allowToday = restrictions.isDateAllowed(fromDate)
+                val startTime = group.alarms.first().info.time
+                val isDismissed = group.info.state == StateType.ENABLED_DISMISSED
+
+                val allowYesterday =
+                    restrictions.isDateAllowed(fromDate.minusDays(1))
+                    && !isDismissed
+                val allowToday =
+                    restrictions.isDateAllowed(fromDate)
+                    && (!isDismissed || fromTime.isBefore(startTime))
 
                 var nextAlarmDateTime: LocalDateTime? = null
 
@@ -67,14 +75,14 @@ class WakeScheduler(
 
                 if (nextAlarmDateTime == null && allowYesterday) {
                     group.alarms.map { it.info.time }
-                        .filter { it.isBefore(group.alarms.first().info.time) }
+                        .filter { it.isBefore(startTime) }
                         .firstOrNull { it.isAfter(fromTime) }
                         ?.also { nextAlarmDateTime = LocalDateTime.of(fromDate, it) }
                 }
 
                 if (nextAlarmDateTime == null && allowToday) {
                     group.alarms.map { it.info.time }
-                        .filter { !it.isBefore(group.alarms.first().info.time) }
+                        .filter { !it.isBefore(startTime) }
                         .firstOrNull { it.isAfter(fromTime) }
                         ?.also { nextAlarmDateTime = LocalDateTime.of(fromDate, it) }
                 }
@@ -99,17 +107,25 @@ class WakeScheduler(
     private suspend fun getNextDismissDateTime(fromDateTime: LocalDateTime): LocalDateTime? {
 
         val fromDate = fromDateTime.toLocalDate()
+        val fromTime = fromDateTime.toLocalTime()
 
         return stateRepository.getAllGroups()
             .filterNot { it.info.state == StateType.DISABLED }
+            .filterNot { it.alarms.isEmpty() }
             .mapNotNull { group ->
 
                 val restrictions = group.info
                     .getFeaturesOf<RestrictionFeature>()
                     .let { RestrictionProviders.getScopes(it) }
 
-                val allowToday = restrictions.isDateAllowed(fromDate)
-                val allowTomorrow = restrictions.isDateAllowed(fromDate.plusDays(1))
+                val startTime = group.alarms.first().info.time
+                val isDismissed = group.info.state == StateType.ENABLED_DISMISSED
+
+                val allowToday =
+                    restrictions.isDateAllowed(fromDate)
+                    && (!isDismissed || fromTime.isBefore(startTime))
+                val allowTomorrow =
+                    restrictions.isDateAllowed(fromDate.plusDays(1))
 
                 var nextDismissDateTime: LocalDateTime? = null
                 if (allowToday)
