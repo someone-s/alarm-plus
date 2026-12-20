@@ -189,6 +189,8 @@ class StateProcessor(
 
         try {
             processDismiss(handle, groupUuid)
+
+            scheduleWake(handle, LocalDateTime.now())
         }
         catch (_: InvalidatedStateException) {
             Log.i("$javaClass", "This iterate block is no longer valid, exiting early.")
