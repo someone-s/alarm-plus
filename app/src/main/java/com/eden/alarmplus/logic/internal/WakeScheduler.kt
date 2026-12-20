@@ -12,6 +12,7 @@ import com.eden.alarmplus.logic.internal.restrictions.RestrictionProviders
 import com.eden.alarmplus.logic.internal.restrictions.RestrictionProviders.getFirstStartFrom
 import com.eden.alarmplus.logic.internal.restrictions.RestrictionProviders.isDateAllowed
 import com.eden.alarmplus.ui.main.MainActivity
+import com.eden.alarmplus.util.time.isTimeRightBeforeAndNotAnchor
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -56,14 +57,21 @@ class WakeScheduler(
                     .let { RestrictionProviders.getScopes(it) }
 
                 val startTime = group.alarms.first().info.time
+
                 val isDismissed = group.info.state == StateType.ENABLED_DISMISSED
+                val inDismissableWindow = isTimeRightBeforeAndNotAnchor(
+                    startTime,
+                    dismissWindow,
+                    fromTime,
+                )
+                val isDismissibleForYesterday = fromTime.isBefore(startTime) && !inDismissableWindow
 
                 val allowYesterday =
                     restrictions.isDateAllowed(fromDate.minusDays(1))
                     && !isDismissed
                 val allowToday =
                     restrictions.isDateAllowed(fromDate)
-                    && (!isDismissed || fromTime.isBefore(startTime))
+                    && (!isDismissed || isDismissibleForYesterday)
 
                 var nextAlarmDateTime: LocalDateTime? = null
 
@@ -116,10 +124,16 @@ class WakeScheduler(
 
                 val startTime = group.alarms.first().info.time
                 val isDismissed = group.info.state == StateType.ENABLED_DISMISSED
+                val inDismissableWindow = isTimeRightBeforeAndNotAnchor(
+                    startTime,
+                    dismissWindow,
+                    fromTime,
+                )
+                val isDismissibleForYesterday = fromTime.isBefore(startTime) && !inDismissableWindow
 
                 val allowToday =
                     restrictions.isDateAllowed(fromDate)
-                    && (!isDismissed || fromTime.isBefore(startTime))
+                    && (!isDismissed || isDismissibleForYesterday)
                 val allowTomorrow =
                     restrictions.isDateAllowed(fromDate.plusDays(1))
 
