@@ -300,6 +300,7 @@ class StateProcessor(
                     else StateType.ENABLED_IDLE
                 StateType.ENABLED_DISMISSED ->
                     if (inDuration) StateType.ENABLED_DISMISSED
+                    else if (inDismissableWindow) StateType.ENABLED_DISMISSED
                     else if (scheduleGone) StateType.DISABLED
                     else StateType.ENABLED_IDLE
                 StateType.ENABLED_IDLE ->
