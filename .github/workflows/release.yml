@@ -140,6 +140,9 @@ jobs:
         echo "RELEASE_STORE_PASSWORD=${{ secrets.KEY_STORE_PASSWORD }}" >> ~/.gradle/gradle.properties
         echo "RELEASE_KEY_ALIAS=${{ secrets.ALIAS }}" >> ~/.gradle/gradle.properties
         echo "RELEASE_KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> ~/.gradle/gradle.properties
+
+    - name: Remove foojay
+      run: sed -i -e '/foojay/d' ./settings.gradle.kts
         
     - name: Build with Gradle
       run: ./gradlew :app:assembleRelease
@@ -194,6 +197,9 @@ jobs:
         echo "RELEASE_KEY_ALIAS=${{ secrets.ALIAS }}" >> ~/.gradle/gradle.properties
         echo "RELEASE_KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> ~/.gradle/gradle.properties
         
+    - name: Remove foojay
+      run: sed -i -e '/foojay/d' ./settings.gradle.kts
+
     - name: Build with Gradle
       run: ./gradlew :app:bundleRelease
 
