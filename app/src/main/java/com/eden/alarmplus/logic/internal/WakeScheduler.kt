@@ -12,6 +12,7 @@ import com.eden.alarmplus.logic.internal.restrictions.RestrictionProviders
 import com.eden.alarmplus.logic.internal.restrictions.RestrictionProviders.getFirstStartFrom
 import com.eden.alarmplus.logic.internal.restrictions.RestrictionProviders.isDateAllowed
 import com.eden.alarmplus.ui.main.MainActivity
+import com.eden.alarmplus.util.time.isTimeRightBeforeAndNotAnchor
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -48,43 +49,54 @@ class WakeScheduler(
 
         return stateRepository.getAllGroups()
             .filterNot { it.info.state == StateType.DISABLED }
+            .filterNot { it.alarms.isEmpty() }
             .mapNotNull { group ->
 
                 val restrictions = group.info
                     .getFeaturesOf<RestrictionFeature>()
                     .let { RestrictionProviders.getScopes(it) }
 
-                val allowYesterday = restrictions.isDateAllowed(fromDate.minusDays(1))
-                val allowToday = restrictions.isDateAllowed(fromDate)
+                val startTime = group.alarms.first().info.time
+
+                val isDismissed = group.info.state == StateType.ENABLED_DISMISSED
+                val inDismissableWindow = isTimeRightBeforeAndNotAnchor(
+                    startTime,
+                    dismissWindow,
+                    fromTime,
+                )
+                val isDismissibleForYesterday = fromTime.isBefore(startTime) && !inDismissableWindow
+
+                val allowYesterday =
+                    restrictions.isDateAllowed(fromDate.minusDays(1))
+                    && !isDismissed
+                val allowToday =
+                    restrictions.isDateAllowed(fromDate)
+                    && (!isDismissed || isDismissibleForYesterday)
 
                 var nextAlarmDateTime: LocalDateTime? = null
 
-                if (allowYesterday && allowToday) {
+                if (allowYesterday) {
                     group.alarms.map { it.info.time }
-                        .firstOrNull { it.isAfter(fromTime) }
-                        ?.also { nextAlarmDateTime = LocalDateTime.of(fromDate, it) }
-                }
-
-                if (nextAlarmDateTime == null && allowYesterday) {
-                    group.alarms.map { it.info.time }
-                        .filter { it.isBefore(group.alarms.first().info.time) }
+                        .filter { it.isBefore(startTime) }
                         .firstOrNull { it.isAfter(fromTime) }
                         ?.also { nextAlarmDateTime = LocalDateTime.of(fromDate, it) }
                 }
 
                 if (nextAlarmDateTime == null && allowToday) {
                     group.alarms.map { it.info.time }
-                        .filter { !it.isBefore(group.alarms.first().info.time) }
+                        .filter { !it.isBefore(startTime) }
                         .firstOrNull { it.isAfter(fromTime) }
                         ?.also { nextAlarmDateTime = LocalDateTime.of(fromDate, it) }
                 }
 
                 if (nextAlarmDateTime == null) {
-                    val nextStartDate = fromDate.plusDays(1).let { adjusted ->
-                        restrictions.getFirstStartFrom(adjusted).let { result ->
-                            result.nextStartPeriod?.on ?: adjusted
+                    val baseStartDate = fromDate.plusDays(1)
+
+                    val nextStartDate = restrictions
+                        .getFirstStartFrom(baseStartDate)
+                        .let { result ->
+                            result.nextStartPeriod?.on
                         }
-                    }
 
                     if (nextStartDate != null)
                         group.alarms.firstOrNull()
@@ -99,17 +111,31 @@ class WakeScheduler(
     private suspend fun getNextDismissDateTime(fromDateTime: LocalDateTime): LocalDateTime? {
 
         val fromDate = fromDateTime.toLocalDate()
+        val fromTime = fromDateTime.toLocalTime()
 
         return stateRepository.getAllGroups()
             .filterNot { it.info.state == StateType.DISABLED }
+            .filterNot { it.alarms.isEmpty() }
             .mapNotNull { group ->
 
                 val restrictions = group.info
                     .getFeaturesOf<RestrictionFeature>()
                     .let { RestrictionProviders.getScopes(it) }
 
-                val allowToday = restrictions.isDateAllowed(fromDate)
-                val allowTomorrow = restrictions.isDateAllowed(fromDate.plusDays(1))
+                val startTime = group.alarms.first().info.time
+                val isDismissed = group.info.state == StateType.ENABLED_DISMISSED
+                val inDismissableWindow = isTimeRightBeforeAndNotAnchor(
+                    startTime,
+                    dismissWindow,
+                    fromTime,
+                )
+                val isDismissibleForYesterday = fromTime.isBefore(startTime) && !inDismissableWindow
+
+                val allowToday =
+                    restrictions.isDateAllowed(fromDate)
+                    && (!isDismissed || isDismissibleForYesterday)
+                val allowTomorrow =
+                    restrictions.isDateAllowed(fromDate.plusDays(1))
 
                 var nextDismissDateTime: LocalDateTime? = null
                 if (allowToday)
@@ -125,12 +151,13 @@ class WakeScheduler(
                         ?.also { if (it.isAfter(fromDateTime)) nextDismissDateTime = it }
 
                 if (nextDismissDateTime == null) {
+                    val baseDismissDate = fromDate.plusDays(2)
 
-                    val nextDismissDate = fromDate.plusDays(2).let { adjusted ->
-                        restrictions.getFirstStartFrom(adjusted).let { result ->
-                            result.nextStartPeriod?.on ?: adjusted
+                    val nextDismissDate = restrictions
+                        .getFirstStartFrom(baseDismissDate)
+                        .let { result ->
+                            result.nextStartPeriod?.on
                         }
-                    }
 
                     if (nextDismissDate != null)
                         group.alarms.firstOrNull()

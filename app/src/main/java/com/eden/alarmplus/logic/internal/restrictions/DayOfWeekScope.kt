@@ -20,7 +20,9 @@ class DayOfWeekScope(
 
     override fun filterStartDate(sorted: List<StartPeriod>, limit: Int?): List<StartPeriod> = sorted
         .flatMap { startDate ->
-            if (startDate.until == null)
+            if (flags.all(DayOfWeekFlags.ALL) || !flags.any(DayOfWeekFlags.ALL))
+                listOf(startDate)
+            else if (startDate.until == null)
                 listOf(
                     StartPeriod(
                         on = flags.toDayOfWeeks()
@@ -29,8 +31,6 @@ class DayOfWeekScope(
                         until = null,
                     )
                 )
-            else if (flags.all(DayOfWeekFlags.ALL))
-                listOf(startDate)
             else {
                 val days = 1 + ChronoUnit.DAYS.between(startDate.on, startDate.until)
                 val count = if (limit != null) min(days, limit.toLong()) else days
@@ -55,7 +55,9 @@ class DayOfWeekScope(
 
     override fun filterEndDate(sorted: List<EndPeriod>, limit: Int?): List<EndPeriod> = sorted
         .flatMap { endDate ->
-            if (endDate.since == null)
+            if (flags.all(DayOfWeekFlags.ALL) || !flags.any(DayOfWeekFlags.ALL))
+                listOf(endDate)
+            else if (endDate.since == null)
                 listOf(
                     EndPeriod(
                         on = flags.toDayOfWeeks()
@@ -64,8 +66,6 @@ class DayOfWeekScope(
                         since = null,
                     )
                 )
-            else if (flags.all(DayOfWeekFlags.ALL))
-                listOf(endDate)
             else {
                 val days = 1 + ChronoUnit.DAYS.between(endDate.since, endDate.on)
                 val first = if (limit != null) max(0, days - limit) else 0

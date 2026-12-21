@@ -24,7 +24,7 @@ class InitializeReceiver: BroadcastReceiver() {
         val logicScope = (context.applicationContext as AlarmPlusApplication).logicScope
         val dateTime =
             IntentCompat.getSerializableExtra(intent, EXTRA_DATE_TIME, LocalDateTime::class.java)
-                ?: throw IllegalArgumentException("Group Uuid not provided.")
+                ?: throw IllegalArgumentException("Datetime not provided.")
 
         val pendingResult = goAsync()
         @OptIn(DelicateCoroutinesApi::class)
