@@ -1,0 +1,6 @@
+Feature release
+- Update scheduling logic to skip already dismissed alarm
+  
+Bugfix release
+- Fix dismissed alarms re-enabled when it is dismissed before active time and a different alarm was updated
+- Fix alarm not functioning when no day of week selected
